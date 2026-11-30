@@ -1,0 +1,7 @@
+2026-11-30 11:02:41,773 - INFO - NAVIO XLM LA ESTELAR EMA3/21 1h v1.1-flota + BLINDAJE xpl-v4.2 (XPERP USD) | REAL | MAX $20
+2026-11-30 11:02:43,500 - INFO - Instrumento: XLM-USD_UM_XPERP-310704 (XPERP — vencimiento mas lejano | settle USD | ct=100.0)
+2026-11-30 11:02:43,622 - INFO - Autenticacion OK | host=https://my.okx.com | Colateral: OK (XLM_DEBUG=1 para verlo)
+2026-11-30 11:02:44,227 - INFO - Precio: 0.12321 | EMA3/21: 0.12266/0.12226 | EMA3 > EMA21 (estado)
+2026-11-30 11:02:44,838 - WARNING - set_position_mode tolerado: okx {"code":"59000","data":[],"msg":"Setting failed. Cancel any open orders, close positions, and stop trading bots firs
+2026-11-30 11:02:45,089 - INFO - Apalancamiento: 1x (cross)
+2026-11-30 11:02:45,303 - ERROR - [ERROR] margen ~$19.71 (1x) vs colateral ~$0.40 -> NO CABE. DETENIDO
