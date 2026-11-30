@@ -1,0 +1,8 @@
+2026-11-30 10:39:35,387 - INFO - NAVIO ADA EL TITAN EMA3/21 15m v1.0-15m-agresivo-flota + BLINDAJE xpl-v4.2 (XPERP USD) | REAL | AMOUNT dinamico | MAX $12
+2026-11-30 10:39:37,036 - INFO - Instrumento: ADA-USD_UM_XPERP-310404 (XPERP — vencimiento mas lejano | settle USD | ct=10.0)
+2026-11-30 10:39:37,176 - INFO - Autenticacion OK | host=https://my.okx.com | Colateral: OK (ADA_DEBUG=1 para verlo)
+2026-11-30 10:39:37,946 - INFO - Precio: 0.1447 | EMA3/21: 0.1442/0.1439 | EMA3 > EMA21 (estado)
+2026-11-30 10:39:38,397 - WARNING - set_position_mode tolerado: okx {"code":"59000","data":[],"msg":"Setting failed. Cancel any open orders, close positions, and stop trading bots firs
+2026-11-30 10:39:38,679 - INFO - Apalancamiento: 1x (cross)
+2026-11-30 10:39:38,989 - INFO - Tallado dinamico: 8 ct | 1 ct = $1.4470 | nocional ~$11.58
+2026-11-30 10:39:38,989 - ERROR - [ERROR] margen ~$11.58 (1x) vs colateral ~$0.40 -> NO CABE. DETENIDO
