@@ -468,5 +468,48 @@
       "pnl_usd_neto": "0.0069",
       "fills_salida": 1
     }
+  },
+  {
+    "id": "1796122800000-SHORT-LIVE",
+    "abierto_ts": "2026-12-01T12:54:10Z",
+    "modo": "LIVE",
+    "inst": "SUI-USD_UM_XPERP-310404",
+    "lado": "SHORT",
+    "velas": {
+      "c1": {
+        "ts": 1796119200000,
+        "o": "0.68",
+        "h": "0.6832",
+        "l": "0.68",
+        "c": "0.6821"
+      },
+      "c2": {
+        "ts": 1796122800000,
+        "o": "0.6818",
+        "h": "0.6847",
+        "l": "0.6803",
+        "c": "0.6803"
+      }
+    },
+    "sep_pct": "-0.2639",
+    "entrada_ref": "0.6821",
+    "entrada_fill": {
+      "avgPx": "0.6821",
+      "sz": "1",
+      "fee": "-0.00034105",
+      "ts": 1796129650837,
+      "iso": "2026-12-01T12:54:10Z"
+    },
+    "sl": "0.6849",
+    "tp": "0.6779",
+    "riesgo": "0.0028",
+    "size_ct": 1,
+    "lev": 1,
+    "td_mode": "isolated",
+    "margen_usd": "0.6821",
+    "ordId": "4148242181585580033",
+    "sltp_confirmado": false,
+    "estado": "ABIERTO",
+    "resultado": null
   }
 ]
