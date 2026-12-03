@@ -1,0 +1,64 @@
+name: ANT EL EXPERIMENTO
+
+on:
+  schedule:
+    # Cada hora en punto (UTC) — vela 1H recién cerrada
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # para auto-commit de logs (herencia de la flota)
+
+concurrency:
+  group: ant-main
+  cancel-in-progress: false
+
+jobs:
+  ant:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      OKX_API_KEY: ${{ secrets.OKX_API_KEY }}
+      OKX_SECRET_KEY: ${{ secrets.OKX_SECRET_KEY }}
+      OKX_PASSWORD: ${{ secrets.OKX_PASSWORD }}
+      SINGLE_CYCLE: '1'
+      TEST_MODE: '0'
+      # Decreto Capitán (ajustables sin tocar el .py):
+      OKX_ANT_MAX_NOTIONAL: '12.00'    # nocional máx por orden (default flota)
+      ANT_TF: '1h'                     # marco temporal del radar
+      ANT_EMA_FAST: '4'
+      ANT_EMA_SLOW: '21'
+      ANT_SL_LONG: '0.020'             # 2.0%
+      ANT_TP_LONG: '0.040'             # 4.0%
+      ANT_SL_SHORT: '0.030'            # 3.0%
+      ANT_TP_SHORT: '0.040'            # 4.0%
+      ANT_SEP_LOCK: '0.0017'           # candado v2 (0.17% alineado FARO)
+      ANT_COOLDOWN_MIN: '60'
+      ANT_LEVERAGE: '1'
+      ANT_DEBUG: '0'                   # 1 = muestra colateral en log
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install deps
+        run: pip install ccxt pandas
+
+      - name: Run ANT EL EXPERIMENTO
+        run: python3 ant-main.py
+
+      - name: Auto-commit log (skip-ci)
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          mkdir -p logs_ant
+          # Si el bot escribe log a archivo, moverlo a logs_ant/ aquí.
+          # Por ahora el log va a stdout de Actions (visible en la pestaña Actions).
+          git add -A || true
+          git commit -m "auto: log ANT EL EXPERIMENTO [skip ci]" || echo "nada que commitear"
+          git push || echo "push omitido"
