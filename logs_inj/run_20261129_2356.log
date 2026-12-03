@@ -1,8 +1,0 @@
-2026-11-29 23:56:03,887 - INFO - Modo ciclo unico | INJ EMA4/21 1H v3.4 + CANDADO v2 FAIL-CLOSED (XPERP USD) | AMOUNT dinamico | MAX $6
-2026-11-29 23:56:04,157 - INFO - Autenticacion OK | host=https://my.okx.com | Colateral: OK (INJ_DEBUG=1 para verlo)
-2026-11-29 23:56:05,980 - INFO - Instrumento resuelto: INJ/USD:USD-310711
-2026-11-29 23:56:07,931 - INFO - Precio: 6.095 | 1H EMA4/21: 6.09977/6.14886 | EMA4 < EMA21 (estado)
-2026-11-29 23:56:07,931 - INFO - Cruce BAJISTA EMA 4/21 detectado (sep 0.80%). Senal SHORT.
-2026-11-29 23:56:08,096 - INFO - Ejecutando senal SHORT para INJ (9 ct)...
-2026-11-29 23:56:08,096 - INFO - Nocional: 9 contrato x 0.1 INJ (~$5.49)
-2026-11-29 23:56:08,678 - ERROR - Entrada rechazada: okx {"code":"1","data":[{"clOrdId":"INJ1795986000000","ordId":"","sCode":"51008","sMsg":"Order failed. Your available margin (in USD) is too low. ","subCode":"1009","tag":"","ts":"1795996568534"}],"inTime":"1795996568180802","msg":"All operations failed","outTime":"1795996568603480"}
