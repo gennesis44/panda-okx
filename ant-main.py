@@ -40,7 +40,7 @@ def _f(x):
         return 0.0
 
 # ==================== CONFIGURACIÓN ====================
-BASE_ASSET = 'ANT'
+BASE_ASSET = os.getenv('ANT_BASE_ASSET', 'ANTHROPIC')   # base en OKX (no abreviar)
 SL_LONG    = _f(os.getenv('ANT_SL_LONG',  '0.020'))   # 2.0%
 TP_LONG    = _f(os.getenv('ANT_TP_LONG',  '0.040'))   # 4.0%
 SL_SHORT   = _f(os.getenv('ANT_SL_SHORT', '0.030'))   # 3.0%
@@ -124,7 +124,8 @@ def resolve_symbol():
         candidatos.append((rank, m['symbol']))
 
     if not candidatos:
-        raise RuntimeError("No hay ANT/USD ni ANT/USDC activo. USDT vetado por Ley Carbono.")
+        raise RuntimeError("No hay %s/USD ni %s/USDC activo. USDT vetado por Ley Carbono." %
+                           (BASE_ASSET, BASE_ASSET))
 
     # Ordenar: rank 0 (USD) primero, luego rank 1 (USDC)
     candidatos.sort(key=lambda x: x[0])
