@@ -1,0 +1,21 @@
+2026-12-04 23:24:15,108 - INFO - Zarpando ciclo de XPL — EL ATUNERO [v5.1-atunero-ctx] | REAL | host https://my.okx.com
+2026-12-04 23:24:17,378 - INFO - Mercados cargados: 4784
+2026-12-04 23:24:17,379 - INFO - DERIVADO XPL: XPL/USD:USD-310711 | id=XPL-USD_UM_XPERP-310711 | tipo=future | settle=USD | active=True | contractSize=10.0 | expiry=2031-07-11T08:00:00.000Z
+2026-12-04 23:24:17,379 - INFO - DERIVADO XPL: XPL/USDT:USDT | id=XPL-USDT-SWAP | tipo=swap | settle=USDT | active=True | contractSize=10.0 | expiry=None
+2026-12-04 23:24:17,545 - INFO - Instrumento: XPL/USD:USD-310711 | id=XPL-USD_UM_XPERP-310711 | 1 contrato = 10.0 XPL | settle=USD | nocional ~$0.30/ct | FUTURES
+2026-12-04 23:24:17,545 - INFO - Carga de pesca: 14.0 contratos = 140 XPL por entrada.
+2026-12-04 23:24:17,826 - INFO - Lastre USD: sin cifra legible en la bodega.
+2026-12-04 23:24:18,488 - INFO - Cubierta limpia: cero posición, cero algos huérfanos.
+2026-12-04 23:24:19,539 - INFO - Margen (14.0 ct): ~$4.17 | colateral: ~$38.12 -> CABE
+2026-12-04 23:24:19,911 - INFO - 1H EMA3/21: 0.03880/0.04447 | EMA3 < EMA21 (estado) | cierre 0.03188
+2026-12-04 23:24:19,911 - INFO - MACRO 4d: marco no ofrecido por OKX/ccxt — omitido (informativo).
+2026-12-04 23:24:20,083 - INFO - APOYO 30m (cerrada) EMA3/21: EMA3 < EMA21 | separacion 12.998% (informativo)
+2026-12-04 23:24:20,084 - INFO - Cruce BAJISTA EMA3/21 (vela -2) | Separación EMA = 0.017% -> rechazada (min 0.17%). NO OPERAR.
+2026-12-04 23:24:20,084 - INFO - Cruce ALCISTA EMA3/21 (vela -3) | Separación EMA = 0.263% -> válida (min 0.17%).
+2026-12-04 23:24:20,461 - INFO - Señal LONG confirmada (cruce EMA3/21 1H + separación válida). Ejecutando...
+2026-12-04 23:24:20,461 - INFO - Nocional: 14.0 contrato x 10.0 XPL (~$4.17)
+2026-12-04 23:24:20,461 - INFO - Riesgo | ref 0.02979 | SL 3.00% (0.0289) | TP 4.50% (0.03113) | clOrdId XPL1796414400000
+2026-12-04 23:24:21,155 - INFO - Orden enviada id=4158208189205262337 con SL/TP adjuntos.
+2026-12-04 23:24:21,722 - INFO - Algo vivo id=4158208189205262341 SL=0.0289 TP=0.03113
+2026-12-04 23:24:21,722 - INFO - Nave blindada: SL/TP confirmados en OKX
+2026-12-04 23:24:21,722 - INFO - Ciclo completado.
