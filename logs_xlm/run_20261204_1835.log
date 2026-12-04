@@ -1,0 +1,5 @@
+2026-12-04 18:35:46,971 - INFO - Modo ciclo unico | NAVIO XLM EMA3/21 1h v1.1 + BLINDAJE xpl-v4.2 (XPERP USD) | REAL
+2026-12-04 18:35:49,251 - INFO - Instrumento: XLM-USD_UM_XPERP-310704 (XPERP — vencimiento mas lejano | settle USD | ct=100.0)
+2026-12-04 18:35:49,426 - INFO - Autenticacion OK | host=https://{hostname} | Colateral real (USD): ~37.93
+2026-12-04 18:35:50,335 - INFO - Precio: 0.11013 | EMA3/21: 0.11081/0.11315 | EMA3 < EMA21 (estado)
+2026-12-04 18:35:50,335 - INFO - Sin cruce EMA3/21 legal en la ventana. Vigilando.
