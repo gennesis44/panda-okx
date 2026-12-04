@@ -1,0 +1,10 @@
+2026-12-04 05:46:39,022 - INFO - >>> DESTRUCTOR v4.1 (Corregido SL/TP cercano a 0 | AMOUNT dinámico | MAX $12)
+2026-12-04 05:46:39,322 - INFO - Autenticacion OK | host=https://my.okx.com | Colateral real (USD): ~38.04
+2026-12-04 05:46:41,542 - INFO - Instrumento: HBAR/USD:USD-310815 (XPERP — vencimiento mas lejano)
+2026-12-04 05:46:41,711 - INFO - Contrato: 1 = 100.0 HBAR | settle=USD | nocional ~$4.94 | HBAR/USD:USD-310815 | FUTURES
+2026-12-04 05:46:43,135 - INFO - Precio: 0.04938 | 30m EMAs 0.04953/0.04958/0.04983/0.04998/0.04999 (ult cerrada) | stack BAJISTA completo | ventana v4: h=0.04964 l=0.04925 (+ formacion h=0.04951 l=0.04925) | ATR14 0.00062
+2026-12-04 05:46:43,136 - INFO - Stack BAJISTA COMPLETO formado en la vela cerrada 1796360400000 (3<4<10<21<27). Senal SHORT.
+2026-12-04 05:46:43,577 - INFO - Margen (2 ct): ~$9.88 | colateral: ~$38.04 -> CABE
+2026-12-04 05:46:44,023 - INFO - Senal SHORT (stack completo 30m, 2 cerradas + forming). Abriendo 2 contrato(s)...
+2026-12-04 05:46:44,023 - INFO - Nocional: 2 contrato x 100.0 HBAR (~$9.88) | candado: perro ajustado al piso seguro ATR14 (distancia forzada a 1.25%)
+2026-12-04 05:46:44,333 - INFO - HBAR SHORT ejecutada con perro/cañonera adjuntos. ordId: 4156078931351646209 | SL: 0.05 | TP: 0.04845
