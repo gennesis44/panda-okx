@@ -1,0 +1,13 @@
+2026-12-05 21:38:05,491 - INFO - Zarpando ciclo de XPL — EL ATUNERO [v5.1-atunero-ctx] | REAL | host https://my.okx.com
+2026-12-05 21:38:07,462 - INFO - Mercados cargados: 5108
+2026-12-05 21:38:07,462 - INFO - DERIVADO XPL: XPL/USD:USD-310711 | id=XPL-USD_UM_XPERP-310711 | tipo=future | settle=USD | active=True | contractSize=10.0 | expiry=2031-07-11T08:00:00.000Z
+2026-12-05 21:38:07,462 - INFO - DERIVADO XPL: XPL/USDT:USDT | id=XPL-USDT-SWAP | tipo=swap | settle=USDT | active=True | contractSize=10.0 | expiry=None
+2026-12-05 21:38:07,630 - INFO - Instrumento: XPL/USD:USD-310711 | id=XPL-USD_UM_XPERP-310711 | 1 contrato = 10.0 XPL | settle=USD | nocional ~$0.26/ct | FUTURES
+2026-12-05 21:38:07,630 - INFO - Carga de pesca: 14.0 contratos = 140 XPL por entrada.
+2026-12-05 21:38:07,852 - INFO - Lastre USD: sin cifra legible en la bodega.
+2026-12-05 21:38:08,418 - INFO - Cubierta limpia: cero posición, cero algos huérfanos.
+2026-12-05 21:38:09,387 - INFO - Margen (14.0 ct): ~$3.57 | colateral: ~$38.43 -> CABE
+2026-12-05 21:38:09,772 - INFO - 1H EMA3/21: 0.02473/0.02884 | EMA3 < EMA21 (estado) | cierre 0.02418
+2026-12-05 21:38:09,772 - INFO - MACRO 4d: marco no ofrecido por OKX/ccxt — omitido (informativo).
+2026-12-05 21:38:10,086 - INFO - APOYO 30m (cerrada) EMA3/21: EMA3 < EMA21 | separacion 5.352% (informativo)
+2026-12-05 21:38:10,086 - INFO - Sin cruce EMA3/21 válido en la ventana. Observando.
