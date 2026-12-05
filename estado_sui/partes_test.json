@@ -39,6 +39,56 @@
     "margen_usd": "0.6234",
     "ordId": "4154183813136855041",
     "sltp_confirmado": false,
+    "estado": "CERRADO_EXCHANGE",
+    "resultado": {
+      "tipo": "CIERRE_EXCHANGE (SL/TP reconstruidos por fills)",
+      "salida": "0.5899",
+      "pnl_usd_bruto": "-0.0334",
+      "fees_usd": "0.0003",
+      "pnl_usd_neto": "-0.0337",
+      "fills_salida": 1
+    }
+  },
+  {
+    "id": "1796425200000-LONG-LIVE",
+    "abierto_ts": "2026-12-05T00:21:28Z",
+    "modo": "LIVE",
+    "inst": "SUI-USD_UM_XPERP-310404",
+    "lado": "LONG",
+    "velas": {
+      "c1": {
+        "ts": 1796421600000,
+        "o": "0.6034",
+        "h": "0.6066",
+        "l": "0.5175",
+        "c": "0.548"
+      },
+      "c2": {
+        "ts": 1796425200000,
+        "o": "0.5478",
+        "h": "0.5565",
+        "l": "0.4969",
+        "c": "0.554"
+      }
+    },
+    "sep_pct": "1.0949",
+    "entrada_ref": "0.5539",
+    "entrada_fill": {
+      "avgPx": "0.5542",
+      "sz": "1",
+      "fee": "-0.0002771",
+      "ts": 1796430087932,
+      "iso": "2026-12-05T00:21:27Z"
+    },
+    "sl": "0.4967",
+    "tp": "0.6397",
+    "riesgo": "0.0572",
+    "size_ct": 1,
+    "lev": 1,
+    "td_mode": "isolated",
+    "margen_usd": "0.5539",
+    "ordId": "4158323177626480643",
+    "sltp_confirmado": false,
     "estado": "ABIERTO",
     "resultado": null
   }
