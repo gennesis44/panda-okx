@@ -1,0 +1,64 @@
+main-btc.yml
+name: BTC LEVIATAN
+
+on:
+  schedule:
+    # Cada hora en punto (UTC) — vela 1H recién cerrada
+    # NOTA: ajustar a otro cron si el sondeo recomienda TF distinto (4h, 1d)
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # para auto-commit de logs (herencia de la flota)
+
+concurrency:
+  group: btc-main
+  cancel-in-progress: false
+
+jobs:
+  btc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      OKX_API_KEY: ${{ secrets.OKX_API_KEY }}
+      OKX_SECRET_KEY: ${{ secrets.OKX_SECRET_KEY }}
+      OKX_PASSWORD: ${{ secrets.OKX_PASSWORD }}
+      SINGLE_CYCLE: '1'
+      TEST_MODE: '0'
+      # Decreto Capitán — Leviatán, padre de todos los destructores
+      OKX_BTC_MAX_NOTIONAL: '60.00'   # reserva de carburante (decreto)
+      BTC_TF: '1h'                    # default; ajustar tras sondeo
+      BTC_EMA_FAST: '4'               # default; ajustar tras sondeo
+      BTC_EMA_SLOW: '21'              # default; ajustar tras sondeo
+      BTC_SL_LONG: '0.020'            # 2.0%
+      BTC_TP_LONG: '0.040'            # 4.0%
+      BTC_SL_SHORT: '0.030'           # 3.0%
+      BTC_TP_SHORT: '0.040'           # 4.0%
+      BTC_SEP_LOCK: '0.0017'          # candado v2 (0.17% alineado FARO)
+      BTC_COOLDOWN_MIN: '60'
+      BTC_LEVERAGE: '1'
+      BTC_DEBUG: '0'                  # 1 = muestra colateral en log
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install deps
+        run: pip install ccxt pandas
+
+      - name: Run BTC LEVIATAN
+        run: python3 btc-main.py
+
+      - name: Auto-commit log (skip-ci)
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          mkdir -p logs_btc
+          git add -A || true
+          git commit -m "auto: log BTC LEVIATAN [skip ci]" || echo "nada que commitear"
+          git push || echo "push omitido"
