@@ -1,8 +1,0 @@
-2026-12-04 07:43:43,735 - INFO - Modo ciclo unico | INJ EMA4/21 1H v3.4 + CANDADO v2 FAIL-CLOSED (XPERP USD) | AMOUNT dinamico | MAX $6
-2026-12-04 07:43:43,998 - INFO - Autenticacion OK | host=https://my.okx.com | Colateral: OK (INJ_DEBUG=1 para verlo)
-2026-12-04 07:43:45,548 - INFO - Instrumento resuelto: INJ/USD:USD-310711
-2026-12-04 07:43:47,318 - INFO - Precio: 6.154 | 1H EMA4/21: 6.17269/6.17502 | EMA4 < EMA21 (estado)
-2026-12-04 07:43:47,319 - INFO - Cruce ALCISTA EMA 4/21 detectado (sep 0.35%). Senal LONG.
-2026-12-04 07:43:47,453 - INFO - Ejecutando senal LONG para INJ (9 ct)...
-2026-12-04 07:43:47,453 - INFO - Nocional: 9 contrato x 0.1 INJ (~$5.54)
-2026-12-04 07:43:47,730 - INFO - INJ LONG ejecutada con SL/TP adjuntos. ordId: 4156314598119780353 | SL: 6.031 | TP: 6.4
