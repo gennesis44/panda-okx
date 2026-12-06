@@ -1,0 +1,42 @@
+name: SONDEO BTC LEVIATAN
+
+on:
+  workflow_dispatch:   # solo manual — el Capitán decide cuándo sondear
+
+permissions:
+  contents: read
+
+concurrency:
+  group: btc-sondeo
+  cancel-in-progress: false
+
+jobs:
+  sondeo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Presupuesto AXIOMA 3
+      SONDEO_MAX_NOTIONAL: '60'
+      # TFs a sondear (separados por coma)
+      SONDEO_TFS: '1h,4h,1d'
+      # Velas a descargar por TF
+      SONDEO_N_CANDLES: '500'
+      # SL/TP para simulación (defaults de la flota)
+      SONDEO_SL_LONG: '0.02'
+      SONDEO_TP_LONG: '0.04'
+      SONDEO_SL_SHORT: '0.03'
+      SONDEO_TP_SHORT: '0.04'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install deps
+        run: pip install ccxt
+
+      - name: Run sondeo batimétrico
+        run: python3 btc-sondeo.py
