@@ -1,0 +1,13 @@
+==================================================================
+EL APRENDIZ — sui-main.py v2.0-PROD-flota — MODO LIVE
+Ley de velas: MAXIMO 2 completas | SUI-USD_UM_XPERP-310404
+Peaje 0.0017 | RR 1.5 | SL extremo+2t | size 1 ct | lev 1x (cap 20) | tdMode isolated
+PRODUCCION: ordenes REALES con SL/TP adjuntos en el exchange
+==================================================================
+Velas (2 cerradas): c1=0.5645 (2026-12-06T02:00:00Z) | c2=0.566 (2026-12-06T03:00:00Z)
+Sensor: LONG | separacion 0.2657 % | peaje 0.0017
+Libro: bid 0.564 / ask 0.5642 (spread 0.0002)
+Auth OK: posMode=net_mode acctLv=3
+[SKIP] L9: la cuenta ya tiene 1 ct de SUI que NO son del bot (posicion manual?) — no se encima nada. Resuelve esa nave para dejar navegar a EL APRENDIZ.
+Libro: 0 partes (0 abiertos) -> estado_sui/partes_test.json
+[FIN] modo LIVE
