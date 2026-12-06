@@ -26,7 +26,7 @@ jobs:
       SINGLE_CYCLE: '1'
       TEST_MODE: '0'
       # Decreto Capitán — Leviatán, padre de todos los destructores
-      OKX_BTC_MAX_NOTIONAL: '60.00'   # reserva de carburante (decreto)
+      OKX_BTC_MAX_NOTIONAL: '20.00'   # reserva de carburante (decreto)
       BTC_TF: '1h'                    # default; ajustar tras sondeo
       BTC_EMA_FAST: '4'               # default; ajustar tras sondeo
       BTC_EMA_SLOW: '21'              # default; ajustar tras sondeo
