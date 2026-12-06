@@ -1,5 +1,0 @@
-2026-12-05 18:38:10,978 - INFO - Modo ciclo unico | NAVIO ICP EMA3/21 1h v1.1-fixed + BLINDAJE xpl-v4.2 (XPERP USD) | REAL
-2026-12-05 18:38:12,702 - INFO - Instrumento: ICP-USD_UM_XPERP-310711 (XPERP — vencimiento mas lejano | settle USD | ct=1.0)
-2026-12-05 18:38:12,875 - INFO - Autenticacion OK | host=https://{hostname} | Colateral real (USD): ~38.01
-2026-12-05 18:38:13,622 - INFO - Precio: 1.523 | EMA3/21: 1.495/1.523 | EMA3 < EMA21 (estado)
-2026-12-05 18:38:13,622 - INFO - Sin cruce EMA3/21 legal en la ventana. Vigilando.
