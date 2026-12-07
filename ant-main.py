@@ -21,11 +21,17 @@
 #     · candado parametrico via env
 #     · bautizo "EL EXPERIMENTO"
 #
+#   MEJORAS v3.6-anchor (alineación con LEVIATÁN v3.7 e INJ v3.8):
+#     · FIX ANCHOR: resolve_symbol() ordena XPERP por expiry descendente +
+#       aviso si expira en < 6 meses (patrón heredado del FANAL)
+#     · FIX COSMÉTICO: format string en evaluate_signal clarificado
+#
 #   NOTA TECNICA: "2 velas + forming" no aplica (SL porcentual, no estructural).
 
 import os
 import time
 import logging
+from datetime import datetime, timezone
 
 import ccxt
 import pandas as pd
@@ -111,7 +117,9 @@ def resolve_symbol():
     except Exception as e:
         log.warning("Posiciones no leidas al resolver simbolo: " + str(e))
 
-    # 2) Busqueda: filtrar activos, vetar USDT, ordenar por jerarquia
+    # 2) Busqueda: filtrar activos, vetar USDT, ordenar por jerarquia + expiry
+    # Patrón anchor heredado del FANAL + LEVIATÁN v3.7: dentro de cada rank,
+    # preferir el instrumento con expiry MAS LEJANO (XPERP longevo).
     candidatos = []
     for m in exchange.markets.values():
         if m.get('base') != BASE_ASSET:
@@ -121,20 +129,43 @@ def resolve_symbol():
         rank = _settle_rank(m['symbol'])
         if rank == 99:
             continue
-        candidatos.append((rank, m['symbol']))
+        # Dentro del mismo rank, preferir perp (swap) sobre futuro fechado
+        # (mas liquidez, sin vencimiento). Para futuros, expiry mas lejano.
+        is_swap = 0 if m.get('swap') else 1
+        expiry = int(m.get('expiry') or 0)
+        candidatos.append((rank, is_swap, -expiry, m['symbol'], m))
 
     if not candidatos:
         raise RuntimeError("No hay %s/USD ni %s/USDC activo. USDT vetado por Ley Carbono." %
                            (BASE_ASSET, BASE_ASSET))
 
-    # Ordenar: rank 0 (USD) primero, luego rank 1 (USDC)
-    candidatos.sort(key=lambda x: x[0])
-    sym = candidatos[0][1]
-    rank = candidatos[0][0]
+    # Ordenar: rank 0 (USD) primero, luego 1 (USDC);
+    # dentro: swap antes que future; dentro de futures: expiry mas lejano primero
+    candidatos.sort(key=lambda x: (x[0], x[1], x[2]))
+    chosen = candidatos[0]
+    sym = chosen[3]
+    rank = chosen[0]
+    chosen_m = chosen[4]
     settle_tag = "USD (XPERP preferido)" if rank == 0 else "USDC (AXIOMA 4 — sin XPERP disponible)"
     log.info("Instrumento resuelto [%s]: %s" % (settle_tag, sym))
+
+    # AVISO de expiracion cercana (herencia FANAL/LEVIATÁN): si el XPERP expira
+    # en menos de 6 meses, avisar al Capitan para migrar a un XPERP mas longevo.
+    expiry_ts = int(chosen_m.get('expiry') or 0)
+    if expiry_ts > 0:
+        try:
+            exp_date = datetime.fromtimestamp(expiry_ts / 1000, tz=timezone.utc)
+            days_left = (exp_date - datetime.now(tz=timezone.utc)).days
+            log.info("  Expira: %s (%d dias restantes)" %
+                     (exp_date.strftime('%Y-%m-%d'), days_left))
+            if days_left < 180:
+                log.warning("  ATENCION: XPERP expira en %d dias (< 6 meses) — "
+                            "planear migracion a XPERP mas longevo.", days_left)
+        except Exception:
+            pass
+
     if rank == 1:
-        log.warning("ATENCION: operando en USDC (AXIOMA 4). No existe XPERP-USD para %s.", BASE_ASSET)
+        log.warning("ATENCION: operando en USDC (AXIOMA 4). No existe XPERP-USD viable para %s.", BASE_ASSET)
     return sym
 
 def _contract_meta(symbol, price=None):
@@ -335,7 +366,7 @@ def evaluate_signal(symbol):
 
         log.info("Precio: " + str(price) + " | %s EMA%d/%d: " % (TIMEFRAME, EMA_FAST, EMA_SLOW) +
                  format(e_fast.iloc[-2], '.5f') + "/" + format(e_slow.iloc[-2], '.5f') +
-                 " | EMA%d ".format(EMA_FAST) % EMA_FAST +
+                 " | EMA%d " % EMA_FAST +
                  (">" if e_fast.iloc[-2] > e_slow.iloc[-2] else "<") +
                  " EMA%d (estado)" % EMA_SLOW)
 
@@ -417,7 +448,7 @@ def run_cycle():
         log.error("Entrada rechazada: " + str(e))
 
 def run_once():
-    log.info("Modo ciclo unico | ANT EL EXPERIMENTO EMA%d/%d %s v3.5-ax4 | "
+    log.info("Modo ciclo unico | ANT EL EXPERIMENTO EMA%d/%d %s v3.6-anchor | "
              "FAIL-CLOSED (USD>USDC>[USDT VETO]) | AMOUNT dinamico | MAX $%.2f" %
              (EMA_FAST, EMA_SLOW, TIMEFRAME, MAX_NOTIONAL_USD))
     verify_setup()
@@ -427,7 +458,7 @@ def run_once():
     run_cycle()
 
 def main_loop():
-    log.info("Bot ANT | %s EMA%d/%d v3.5-ax4 | LONG SL%.1f/TP%.1f SHORT SL%.1f/TP%.1f | "
+    log.info("Bot ANT EL EXPERIMENTO | %s EMA%d/%d v3.6-anchor | LONG SL%.1f/TP%.1f SHORT SL%.1f/TP%.1f | "
              "AMOUNT dinamico | ventana -1/-2 | cooldown %dm | %s" %
              (TIMEFRAME, EMA_FAST, EMA_SLOW,
               SL_LONG * 100, TP_LONG * 100, SL_SHORT * 100, TP_SHORT * 100,
