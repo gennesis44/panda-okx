@@ -1,45 +1,35 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# ant-main.py — Ax-ANT · EL EXPERIMENTO · ley v3.5-ax4 (decreto Capitán)
-#   - Instrumento: ANT (Aragon) — preferencia XPERP-USD; si no existe,
-#     SWAP-USDC autorizado por AXIOMA 4. USDT VETADO ABSOLUTO.
-#   - AXIOMA 4 (nuevo, decretado por el Capitán):
-#       "USDC permitido para perpetuos cuando no exista XPERP-USD del activo.
-#        Jerarquia de settle: USD (XPERP) > USDC (SWAP) > [USDT VETO]."
-#   - Estrategia: EMA 4 / EMA 21 en velas 1H CERRADAS (patron INJ)
-#   - Nocional estricto: ≤ 12 USD por orden (default flota; ajustable via env)
-#   - SL/TP asimetricos (LONG 2/4, SHORT 3/4) con attachAlgoOrds adjuntos.
-#   - SIGNAL_WINDOW (-1,-2) = 2 velas cerradas + privacidad colateral.
-#   - FIX v3.5: cooldown v2.1 (bug del return False prematuro corregido,
-#     doble fuente positions-history + fills-history, fail-closed).
-#   - CANDADO v2 parametrizado via ANT_SEP_LOCK (default 0.17% alineado FARO).
+# inj-main.py — Ax2-INJ · EL APRENDIZ · ley v3.4 (adaptado a producción)
+#   - Instrumento: INJ X-Perp (Universo EEE/XPERP, OKX my.okx.com, margen USD)
+#   - VETO ABSOLUTO a USDT (Lista blanca settle == 'USD')
+#   - Estrategia: EMA 4 / EMA 21 en velas 1H CERRADAS
+#   - Nocional estricto: ≤ 6 USD por orden (decreto Capitán — específico de INJ)
+#   - SL/TP asimétricos (LONG 2/4, SHORT 3/4) con attachAlgoOrds adjuntos.
+#   AJUSTE FLOTA: SIGNAL_WINDOW (-1,-2) = 2 velas cerradas + privacidad colateral.
+#   NOTA TÉCNICA: "2 velas + forming" no aplica a INJ porque su SL es porcentual,
+#     no estructural. Por eso no se incorpora la vela en formación al cálculo.
 #
-#   PLANTILLA: clon de inj-main.py v3.4 con:
-#     · _is_forbidden ampliado (USD + USDC permitidos, USDT veto)
-#     · resolve_symbol con jerarquia explicita (XPERP-USD > SWAP-USDC)
-#     · cooldown v2.1 (fix bug return prematuro)
-#     · candado parametrico via env
-#     · bautizo "EL EXPERIMENTO"
-#
-#   MEJORAS v3.6-anchor (alineación con LEVIATÁN v3.7 e INJ v3.8):
-#     · FIX ANCHOR: resolve_symbol() ordena XPERP por expiry descendente +
-#       aviso si expira en < 6 meses (patrón heredado del FANAL)
-#     · FIX COSMÉTICO: format string en evaluate_signal clarificado
-#
-#   NOTA TECNICA: "2 velas + forming" no aplica (SL porcentual, no estructural).
-#
-#   CAMBIOS v3.6.1-insttype (la ESTRATEGIA no cambia):
-#     1. instType TOMADO DEL MERCADO (XPERP = FUTURES, SWAP = SWAP) en
-#        positions-history y fills-history. Antes iba fijo 'SWAP': con un
-#        XPERP la consulta podia devolver lista vacia SIN error y el cooldown
-#        nunca se activaba tras una perdida. (Verificado en INJ: con
-#        instType=FUTURES fills-history devolvio los fills reales.)
-#     2. LOGS DE DIAGNOSTICO: 'registros/fills leidos=N (instType=...)' en
-#        ambas fuentes del cooldown.
-#     3. fills-history limitado a FILLS_LOOKBACK_DAYS=60 (2 meses) via 'begin'.
-#     NO CAMBIADO a proposito: BASE_ASSET por defecto, fail-open del cooldown
-#     cuando ambas fuentes fallan, candle_already_traded, ventana, SL/TP,
-#     EMAs, candado, jerarquia de settle (USD > USDC > USDT veto).
+#   CAMBIOS v3.9 (la ESTRATEGIA no cambia; defaults identicos a v3.4):
+#     1. COOLDOWN FAIL-CLOSED: recorre TODOS los fills (ya no devuelve False al
+#        primer fill que no cumple) y, si el historial es ilegible, BLOQUEA
+#        la entrada (antes: operaba). Pide 20 fills en vez de 5.
+#        instType se toma del mercado (XPERP = FUTURES), no fijo 'SWAP'.
+#        [instType: pendiente de verificar contra OKX real, ver log]
+#     2. FIX ANCHOR: resolve_symbol() ordena candidatos (swap antes que fechado,
+#        expiry mas lejano primero) en vez de tomar candidatos[0] arbitrario,
+#        + aviso si el contrato expira en < 6 meses. Sigue siendo SOLO settle USD.
+#     3. CONFIG POR ENV (patron ANT): INJ_BASE_ASSET, INJ_TF, INJ_EMA_FAST,
+#        INJ_EMA_SLOW, INJ_SEP_LOCK, INJ_SL_LONG/TP_LONG/SL_SHORT/TP_SHORT,
+#        INJ_LEVERAGE, INJ_COOLDOWN_MIN. Sin env vars = valores v3.4.
+#     4. AXIOMA 3 EXPLICITO: calculate_amount hace raise si 1 contrato > nocional
+#        max (antes: max(1, ...) y solo frenaba el guard de execute_order).
+#     5. Sin calculate_amount duplicado en run_cycle; una excepcion de AXIOMA 3
+#        queda dentro del try y ya no tumba el ciclo.
+#     6. DIAGNOSTICO COOLDOWN: log 'fills leidos=N' y consulta limitada a
+#        FILLS_LOOKBACK_DAYS=60 (2 meses) via 'begin'.
+#     NO CAMBIADO a proposito: ventana (-1,-2), SL/TP, EMAs, candado, veto
+#     (solo settle USD), nombre del bot, ni candle_already_traded.
 
 import os
 import time
@@ -59,27 +49,30 @@ def _f(x):
         return 0.0
 
 # ==================== CONFIGURACIÓN ====================
-BASE_ASSET = os.getenv('ANT_BASE_ASSET', 'ANTHROPIC')   # base en OKX (no abreviar)
-SL_LONG    = _f(os.getenv('ANT_SL_LONG',  '0.020'))   # 2.0%
-TP_LONG    = _f(os.getenv('ANT_TP_LONG',  '0.040'))   # 4.0%
-SL_SHORT   = _f(os.getenv('ANT_SL_SHORT', '0.030'))   # 3.0%
-TP_SHORT   = _f(os.getenv('ANT_TP_SHORT', '0.040'))   # 4.0%
-TIMEFRAME  = os.getenv('ANT_TF', '1h')
-EMA_FAST   = int(os.getenv('ANT_EMA_FAST', '4'))
-EMA_SLOW   = int(os.getenv('ANT_EMA_SLOW', '21'))
-TD_MODE    = 'cross'
-LEVERAGE   = int(os.getenv('ANT_LEVERAGE', '1'))
-COOLDOWN_MIN = int(os.getenv('ANT_COOLDOWN_MIN', '60'))
-TEST_MODE    = os.getenv('TEST_MODE') == '1'
+BASE_ASSET = os.getenv('INJ_BASE_ASSET', 'INJ')
+SL_LONG = _f(os.getenv('INJ_SL_LONG', '0.020'))     # 2.0%
+TP_LONG = _f(os.getenv('INJ_TP_LONG', '0.040'))     # 4.0%
+SL_SHORT = _f(os.getenv('INJ_SL_SHORT', '0.030'))   # 3.0%
+TP_SHORT = _f(os.getenv('INJ_TP_SHORT', '0.040'))   # 4.0%
+TIMEFRAME = os.getenv('INJ_TF', '1h')
+EMA_FAST = int(os.getenv('INJ_EMA_FAST', '4'))      # Solicitado: EMA 4
+EMA_SLOW = int(os.getenv('INJ_EMA_SLOW', '21'))     # Solicitado: EMA 21
+TD_MODE = 'cross'
+LEVERAGE = int(os.getenv('INJ_LEVERAGE', '1'))
+COOLDOWN_MIN = int(os.getenv('INJ_COOLDOWN_MIN', '60'))
+TEST_MODE = os.getenv('TEST_MODE') == '1'
 SINGLE_CYCLE = os.getenv('SINGLE_CYCLE') == '1'
-MAX_NOTIONAL_USD = _f(os.getenv('OKX_ANT_MAX_NOTIONAL', '12.00')) or 12.00  # default flota
-ANT_DEBUG    = os.getenv('ANT_DEBUG', '0') == '1'   # 1 = muestra colateral
-SEP_LOCK     = _f(os.getenv('ANT_SEP_LOCK', '0.0017'))   # candado v2 (0.17% alineado FARO)
-SIGNAL_WINDOW = (-1, -2)   # 2 velas cerradas
+MAX_NOTIONAL_USD = _f(os.getenv('OKX_INJ_MAX_NOTIONAL', '6.00')) or 6.00   # decreto Capitán
+INJ_DEBUG = os.getenv('INJ_DEBUG', '0') == '1'   # 1 = muestra colateral
+SEP_LOCK = _f(os.getenv('INJ_SEP_LOCK', '0.0015'))   # candado v2 (0.15%)
+SIGNAL_WINDOW = (-1, -2)   # 2 velas cerradas (SL porcentual: forming no aporta)
 FILLS_LOOKBACK_DAYS = 60   # rango de consulta de fills-history (2 meses; OKX permite max 3)
 WARMUP = 40
-TF_MS = {'5m': 300000, '15m': 900000, '30m': 1800000,
-         '1h': 3600000, '2h': 7200000, '4h': 14400000, '6h': 21600000}
+TF_MS = {'5m': 300000, '15m': 900000, '30m': 1800000, '1h': 3600000,
+         '2h': 7200000, '4h': 14400000, '6h': 21600000}
+
+if TIMEFRAME not in TF_MS:
+    raise SystemExit("INJ_TF '%s' no soportado. Validos: %s" % (TIMEFRAME, ", ".join(TF_MS)))
 
 HOST = 'https://my.okx.com'
 
@@ -92,94 +85,59 @@ exchange = ccxt.okx({
     'urls':      {'api': {'rest': HOST}},
 })
 
-# ==================== INSTRUMENTO (USD > USDC > [USDT VETO]) ====================
-# AXIOMA 4: jerarquia de settle.
-#   1. USD (XPERP futuro fechado) — preferido
-#   2. USDC (SWAP perpetuo)      — autorizado si no hay USD
-#   3. USDT                      — VETO ABSOLUTO (Ley Carbono + MiCA)
-def _settle_rank(symbol):
-    """Devuelve: 0=USD (preferido), 1=USDC (autorizado), 99=vetado."""
+# ==================== INSTRUMENTO (XPERP USD — NUNCA USDT) ====================
+def _is_forbidden(symbol):
     settle = str(exchange.market(symbol).get('settle') or '').upper()
     info = exchange.market(symbol).get('info') or {}
     inst_id = str(info.get('instId') or symbol).upper()
     if 'USDT' in inst_id or settle == 'USDT':
-        return 99
-    if settle == 'USD':
-        return 0
-    if settle == 'USDC':
-        return 1
-    return 99   # cualquier otro settle: vetado por defecto
-
-def _is_forbidden(symbol):
-    return _settle_rank(symbol) == 99
+        return True
+    return settle != 'USD'
 
 def resolve_symbol():
     exchange.load_markets()
-    # 1) Si ya hay posicion abierta en ANT, usar esa (no abandonar naves en agua)
     try:
         for p in exchange.fetch_positions():
             if abs(float(p.get('contracts') or 0)) > 0 and (p.get('symbol') or '').startswith(BASE_ASSET + '/'):
                 if _is_forbidden(p['symbol']):
-                    log.error("VETO: posicion abierta en instrumento vetado — prohibido.")
-                    raise RuntimeError("Posicion abierta en instrumento vetado (USDT u otro).")
-                rank = _settle_rank(p['symbol'])
-                settle_tag = "USD (XPERP)" if rank == 0 else "USDC (AXIOMA 4)"
-                log.info("Instrumento (posicion abierta, settle %s): %s" % (settle_tag, p['symbol']))
+                    log.error("VETO: posicion en instrumento NO-USD — prohibido.")
+                    raise RuntimeError("Posicion abierta en instrumento NO-USD prohibido.")
+                log.info("Instrumento (posicion abierta): " + str(p['symbol']))
                 return p['symbol']
     except RuntimeError:
         raise
     except Exception as e:
         log.warning("Posiciones no leidas al resolver simbolo: " + str(e))
 
-    # 2) Busqueda: filtrar activos, vetar USDT, ordenar por jerarquia + expiry
-    # Patrón anchor heredado del FANAL + LEVIATÁN v3.7: dentro de cada rank,
-    # preferir el instrumento con expiry MAS LEJANO (XPERP longevo).
+    # Búsqueda exclusiva de X-Perp / Swap USD sin USDT.
+    # FIX ANCHOR v3.9: ordenar en vez de tomar el primero del diccionario.
     candidatos = []
     for m in exchange.markets.values():
-        if m.get('base') != BASE_ASSET:
-            continue
-        if not m.get('active'):
-            continue
-        rank = _settle_rank(m['symbol'])
-        if rank == 99:
-            continue
-        # Dentro del mismo rank, preferir perp (swap) sobre futuro fechado
-        # (mas liquidez, sin vencimiento). Para futuros, expiry mas lejano.
-        is_swap = 0 if m.get('swap') else 1
-        expiry = int(m.get('expiry') or 0)
-        candidatos.append((rank, is_swap, -expiry, m['symbol'], m))
+        if m.get('base') == BASE_ASSET and m.get('active') and not _is_forbidden(m['symbol']):
+            is_swap = 0 if m.get('swap') else 1
+            expiry = int(m.get('expiry') or 0)
+            candidatos.append((is_swap, -expiry, m['symbol'], m))
 
     if not candidatos:
-        raise RuntimeError("No hay %s/USD ni %s/USDC activo. USDT vetado por Ley Carbono." %
-                           (BASE_ASSET, BASE_ASSET))
+        raise RuntimeError("No hay INJ/USD (XPERP o SWAP-USD) activo. USDT prohibido por ley EEE.")
 
-    # Ordenar: rank 0 (USD) primero, luego 1 (USDC);
-    # dentro: swap antes que future; dentro de futures: expiry mas lejano primero
     candidatos.sort(key=lambda x: (x[0], x[1], x[2]))
-    chosen = candidatos[0]
-    sym = chosen[3]
-    rank = chosen[0]
-    chosen_m = chosen[4]
-    settle_tag = "USD (XPERP preferido)" if rank == 0 else "USDC (AXIOMA 4 — sin XPERP disponible)"
-    log.info("Instrumento resuelto [%s]: %s" % (settle_tag, sym))
+    sym, chosen_m = candidatos[0][2], candidatos[0][3]
+    if len(candidatos) > 1:
+        log.info("Candidatos USD: " + ", ".join(c[2] for c in candidatos) + " -> elegido el mas longevo.")
+    log.info("Instrumento resuelto: " + str(sym))
 
-    # AVISO de expiracion cercana (herencia FANAL/LEVIATÁN): si el XPERP expira
-    # en menos de 6 meses, avisar al Capitan para migrar a un XPERP mas longevo.
     expiry_ts = int(chosen_m.get('expiry') or 0)
     if expiry_ts > 0:
         try:
             exp_date = datetime.fromtimestamp(expiry_ts / 1000, tz=timezone.utc)
             days_left = (exp_date - datetime.now(tz=timezone.utc)).days
-            log.info("  Expira: %s (%d dias restantes)" %
-                     (exp_date.strftime('%Y-%m-%d'), days_left))
+            log.info("  Expira: %s (%d dias restantes)" % (exp_date.strftime('%Y-%m-%d'), days_left))
             if days_left < 180:
-                log.warning("  ATENCION: XPERP expira en %d dias (< 6 meses) — "
-                            "planear migracion a XPERP mas longevo.", days_left)
+                log.warning("  ATENCION: contrato expira en %d dias (< 6 meses) — "
+                            "planear migracion a uno mas longevo.", days_left)
         except Exception:
             pass
-
-    if rank == 1:
-        log.warning("ATENCION: operando en USDC (AXIOMA 4). No existe XPERP-USD viable para %s.", BASE_ASSET)
     return sym
 
 def _contract_meta(symbol, price=None):
@@ -191,14 +149,8 @@ def _contract_meta(symbol, price=None):
     if price is None:
         price = exchange.fetch_ticker(symbol).get('last') or 0
     price = _f(price)
-    # valor por contrato en moneda de cotizacion (USD o USDC)
     usd = ctval if ccy in ('USD', 'USDT', 'USDC') else ctval * price
     return ctval, ccy, settle, price, usd
-
-def _inst_type(symbol):
-    """instType del mercado (XPERP = FUTURES, perpetuo = SWAP). Fallback SWAP."""
-    info = exchange.market(symbol).get('info') or {}
-    return str(info.get('instType') or 'SWAP').upper()
 
 # ==================== INDICADORES ====================
 def ema(s, length):
@@ -232,13 +184,13 @@ def _post_trade_order(req):
     return method(req)
 
 def _cl_order_id(candle_ts):
-    return "ANT" + str(int(candle_ts))
+    return "INJ" + str(int(candle_ts))
 
 def candle_already_traded(symbol, candle_ts):
     cl = _cl_order_id(candle_ts)
     try:
         inst = exchange.market(symbol)['id']
-        resp = exchange.private_get_trade_orders({'instId': inst, 'clOrdId': cl})
+        resp = exchange.private_get_trade_order({'instId': inst, 'clOrdId': cl})
         data = resp.get('data') or []
         if data and str(data[0].get('sCode', '0')) == '0':
             log.info("Vela ya operada (clOrdId " + cl + "). Duplicado bloqueado.")
@@ -251,22 +203,23 @@ def calculate_amount(symbol, ref_price):
     ctval, ccy, _settle, _p, usd = _contract_meta(symbol, ref_price)
     if usd <= 0:
         return 1
+    # Cuántos contratos caben en el nocional máximo estricto
     amount = int(MAX_NOTIONAL_USD // usd)
-    if amount < 1:
+    if amount < 1:   # AXIOMA 3 explicito (v3.9)
         raise RuntimeError("AXIOMA 3: 1 contrato cuesta ~$%.2f > nocional max $%.2f — STOP." %
                            (usd, MAX_NOTIONAL_USD))
     return amount
 
 def execute_order(side, symbol, ref_price, candle_ts):
     amount = calculate_amount(symbol, ref_price)
-    ctval, ccy, settle, _p, usd = _contract_meta(symbol, ref_price)
+    ctval, ccy, _settle, _p, usd = _contract_meta(symbol, ref_price)
     nocional = amount * usd
-    log.info("Nocional: %d contrato x %s %s (settle %s) (~$%.2f)" %
-             (amount, ctval, ccy, settle, nocional))
+    log.info("Nocional: " + str(amount) + " contrato x " + str(ctval) + " " + ccy +
+             " (~$" + format(nocional, '.2f') + ")")
 
     if nocional > MAX_NOTIONAL_USD:
-        raise RuntimeError("GUARDIA: nocional $%.2f > maximo $%.2f — STOP." %
-                           (nocional, MAX_NOTIONAL_USD))
+        raise RuntimeError("GUARDIA: nocional $" + format(nocional, '.2f') +
+                           " > maximo $" + format(MAX_NOTIONAL_USD, '.2f') + " — STOP.")
 
     if side == 'LONG':
         oside = 'buy'
@@ -309,72 +262,42 @@ def execute_order(side, symbol, ref_price, candle_ts):
         return True
     if s_code != '0':
         raise ccxt.ExchangeError("OKX rechazo la entrada: " + str(d0.get('sMsg') or resp.get('msg')))
-    log.info("ANT " + side + " ejecutada con SL/TP adjuntos. ordId: " + str(d0.get('ordId')) +
+    log.info("INJ " + side + " ejecutada con SL/TP adjuntos. ordId: " + str(d0.get('ordId')) +
              " | SL: " + str(sl) + " | TP: " + str(tp))
     return True
 
-# ==================== COOLDOWN v2.1 (FIX BUG return prematuro) ====================
-# Doble fuente heredada de DOGE/HBAR v2.1 + fix del bug detectado en INJ:
-#   bug INJ: return False dentro del loop al primer fill reduce-only
-#            que NO cumple cooldown -> silenciaba losses anteriores.
-# fix v2.1: iterar TODOS los fills, devolver True si cualquiera cumple.
-# v3.6.1: instType tomado del mercado (XPERP = FUTURES) + logs de diagnostico.
-def _cooldown_from_positions_history(symbol):
-    """Fuente 1 (preferida): positions-history — realizedPnl < 0 reciente."""
+# ==================== COOLDOWN v2.1 FAIL-CLOSED ====================
+# v3.4 tenia dos fallos: (a) `return False` dentro del loop al primer fill
+# reduce-only que no cumplia, ocultando perdidas anteriores; (b) cualquier
+# excepcion devolvia False (operar). v3.9: recorre todos los fills y, si el
+# historial es ilegible, BLOQUEA esta pasada (se reintenta en la siguiente).
+def cooldown_active(symbol):
     try:
-        inst = exchange.market(symbol)['id']
-        inst_type = _inst_type(symbol)
-        resp = exchange.privateGetAccountPositionsHistory(
-            {'instType': inst_type, 'instId': inst, 'limit': '10'})
-        recs = resp.get('data') or []
-        log.info("Cooldown[positions-history]: registros leidos=%d (instType=%s)" %
-                 (len(recs), inst_type))
-        for rec in recs:
-            pnl = _f(rec.get('realizedPnl'))
-            ts_ms = int(_f(rec.get('uTime')) or _f(rec.get('closedTime')) or _f(rec.get('cTime')))
-            if pnl < 0 and ts_ms > 0:
+        market = exchange.market(symbol)
+        market_id = market['id']
+        inst_type = str((market.get('info') or {}).get('instType') or 'SWAP').upper()
+        hist = exchange.privateGetTradeFillsHistory({
+            'instType': inst_type,
+            'instId': market_id,
+            'begin': str(int(time.time() * 1000) - FILLS_LOOKBACK_DAYS * 86400000),
+            'limit': '20',
+        })
+        log.info("Cooldown: fills leidos=%d (instType=%s)" % (len(hist.get('data') or []), inst_type))
+        for fill in (hist.get('data') or []):
+            if str(fill.get('reduceOnly', '0')) == 'true' or fill.get('subType') in ('3', '4', '5', '6'):
+                ts_ms = int(_f(fill.get('ts')))
+                pnl = _f(fill.get('fillPnl'))
+                if ts_ms <= 0 or pnl >= 0:
+                    continue
                 age_min = (time.time() * 1000 - ts_ms) / 60000.0
                 if age_min < COOLDOWN_MIN:
                     return True
         return False
     except Exception as e:
-        log.warning("positions-history ilegible para cooldown: %s — fallback fills-history", str(e)[:80])
-        return None
+        log.error("Cooldown ilegible (" + str(e)[:80] + ") — BLOQUEO fail-closed.")
+        return True
 
-def _cooldown_from_fills_history(symbol):
-    """Fuente 2 (fallback): fills-history — fillPnl < 0 reciente."""
-    try:
-        market_id = exchange.market(symbol)['id']
-        inst_type = _inst_type(symbol)
-        hist = exchange.privateGetTradeFillsHistory({
-            'instType': inst_type, 'instId': market_id,
-            'begin': str(int(time.time() * 1000) - FILLS_LOOKBACK_DAYS * 86400000),
-            'limit': '20',
-        })
-        fills = hist.get('data') or []
-        log.info("Cooldown[fills-history]: fills leidos=%d (instType=%s)" % (len(fills), inst_type))
-        for fill in fills:
-            if str(fill.get('reduceOnly', '0')) == 'true' or fill.get('subType') in ('3', '4', '5', '6'):
-                ts_ms = int(fill.get('ts') or 0)
-                pnl = _f(fill.get('fillPnl'))
-                if ts_ms > 0 and pnl < 0:
-                    age_min = (time.time() * 1000 - ts_ms) / 60000.0
-                    if age_min < COOLDOWN_MIN:
-                        return True
-        return False
-    except Exception as e:
-        log.warning("fills-history ilegible para cooldown: %s", str(e)[:80])
-        return False
-
-def cooldown_active(symbol):
-    """Doble fuente fail-closed. Si positions-history falla, prueba fills.
-    Si ambas fallan, devuelve False (NO bloquea: la nave puede operar)."""
-    r = _cooldown_from_positions_history(symbol)
-    if r is not None:
-        return r
-    return _cooldown_from_fills_history(symbol)
-
-# ==================== SEÑAL: EMA FAST/SLOW + CANDADO ====================
+# ==================== SEÑAL: EMA FAST/SLOW EN TF + CANDADO ====================
 def evaluate_signal(symbol):
     try:
         df = fetch_data(symbol, TIMEFRAME, limit=100)
@@ -393,10 +316,9 @@ def evaluate_signal(symbol):
         e_slow = ema(df['close'], EMA_SLOW)
         price = exchange.fetch_ticker(symbol).get('last') or df['close'].iloc[-1]
 
-        log.info("Precio: " + str(price) + " | %s EMA%d/%d: " % (TIMEFRAME, EMA_FAST, EMA_SLOW) +
+        log.info("Precio: " + str(price) + " | %s EMA%d/%d: " % (TIMEFRAME.upper(), EMA_FAST, EMA_SLOW) +
                  format(e_fast.iloc[-2], '.5f') + "/" + format(e_slow.iloc[-2], '.5f') +
-                 " | EMA%d " % EMA_FAST +
-                 (">" if e_fast.iloc[-2] > e_slow.iloc[-2] else "<") +
+                 " | EMA%d " % EMA_FAST + (">" if e_fast.iloc[-2] > e_slow.iloc[-2] else "<") +
                  " EMA%d (estado)" % EMA_SLOW)
 
         for i_curr in SIGNAL_WINDOW:
@@ -408,9 +330,7 @@ def evaluate_signal(symbol):
 
             sep = abs(e_fast.iloc[idx] - e_slow.iloc[idx]) / e_slow.iloc[idx] if e_slow.iloc[idx] else 0.0
             if sep < SEP_LOCK:
-                log.info("Candado v2: sep %.4f%% < %.4f%% — cruce ignorado." %
-                         (sep * 100, SEP_LOCK * 100))
-                continue
+                continue  # Candado v2
 
             up = (e_fast.iloc[i_prev] <= e_slow.iloc[i_prev] and e_fast.iloc[idx] > e_slow.iloc[idx])
             down = (e_fast.iloc[i_prev] >= e_slow.iloc[i_prev] and e_fast.iloc[idx] < e_slow.iloc[idx])
@@ -435,10 +355,10 @@ def verify_setup():
     raw = exchange.privateGetAccountBalance()
     details = ((raw or {}).get('data') or [{}])[0].get('details') or []
     total = sum(_f(d.get('eqUsd')) for d in details)
-    if ANT_DEBUG:
+    if INJ_DEBUG:
         log.info("Autenticacion OK | host=" + HOST + " | Colateral real (USD): ~" + format(total, '.2f'))
     else:
-        log.info("Autenticacion OK | host=" + HOST + " | Colateral: OK (ANT_DEBUG=1 para verlo)")
+        log.info("Autenticacion OK | host=" + HOST + " | Colateral: OK (INJ_DEBUG=1 para verlo)")
 
 # ==================== CICLO ====================
 def run_cycle():
@@ -459,7 +379,7 @@ def run_cycle():
         return
 
     if cooldown_active(symbol):
-        log.info("Cooldown activo (perro Ax).")
+        log.info("Cooldown activo (o historial ilegible: fail-closed).")
         return
 
     signal, price, candle_ts = evaluate_signal(symbol)
@@ -469,17 +389,16 @@ def run_cycle():
     if candle_already_traded(symbol, candle_ts):
         return
 
-    amount = calculate_amount(symbol, price)
-    log.info("Ejecutando senal " + signal + " para ANT (" + str(amount) + " ct)...")
+    log.info("Ejecutando senal " + signal + " para INJ...")
     try:
         execute_order(signal, symbol, price, candle_ts)
     except Exception as e:
         log.error("Entrada rechazada: " + str(e))
 
 def run_once():
-    log.info("Modo ciclo unico | ANT EL EXPERIMENTO EMA%d/%d %s v3.6.1-insttype | "
-             "FAIL-CLOSED (USD>USDC>[USDT VETO]) | AMOUNT dinamico | MAX $%.2f" %
-             (EMA_FAST, EMA_SLOW, TIMEFRAME, MAX_NOTIONAL_USD))
+    log.info("Modo ciclo unico | INJ EMA%d/%d %s v3.9 + CANDADO v2 %.2f%% FAIL-CLOSED (XPERP USD) | "
+             "AMOUNT dinamico | MAX $%.2f" %
+             (EMA_FAST, EMA_SLOW, TIMEFRAME, SEP_LOCK * 100, MAX_NOTIONAL_USD))
     verify_setup()
     if TEST_MODE:
         log.info("TEST_MODE activo — solo catalogo.")
@@ -487,11 +406,10 @@ def run_once():
     run_cycle()
 
 def main_loop():
-    log.info("Bot ANT EL EXPERIMENTO | %s EMA%d/%d v3.6.1-insttype | LONG SL%.1f/TP%.1f SHORT SL%.1f/TP%.1f | "
+    log.info("Bot INJ | %s EMA%d/%d v3.9 | LONG SL%.1f/TP%.1f · SHORT SL%.1f/TP%.1f | "
              "AMOUNT dinamico | ventana -1/-2 | cooldown %dm | %s" %
-             (TIMEFRAME, EMA_FAST, EMA_SLOW,
-              SL_LONG * 100, TP_LONG * 100, SL_SHORT * 100, TP_SHORT * 100,
-              COOLDOWN_MIN, HOST))
+             (TIMEFRAME, EMA_FAST, EMA_SLOW, SL_LONG * 100, TP_LONG * 100,
+              SL_SHORT * 100, TP_SHORT * 100, COOLDOWN_MIN, HOST))
     verify_setup()
     while True:
         try:
@@ -499,7 +417,7 @@ def main_loop():
         except Exception as e:
             log.error("Error en ciclo principal: " + str(e))
             time.sleep(60)
-        time.sleep(1200)
+        time.sleep(1200)  # Cada 20 minutos exactos (modo VPS local)
 
 if __name__ == "__main__":
     if SINGLE_CYCLE:
