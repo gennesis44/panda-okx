@@ -1,0 +1,68 @@
+name: SONDEO INJ · retraso de entrada
+
+# Manual (workflow_dispatch). Sin cron. Solo lectura: no usa secrets ni opera.
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Dias de historia"
+        default: "180"
+      tf:
+        description: "Timeframe (15m, 30m, 1h, 2h, 4h)"
+        default: "1h"
+      sep_lock:
+        description: "Candado de separacion (0.0015 = 0.15%)"
+        default: "0.0015"
+      delays:
+        description: "Retrasos a probar, en velas (separados por coma)"
+        default: "0,1,2"
+      data_symbol:
+        description: "Opcional: simbolo SOLO para leer velas (ej. INJ/USD:INJ-261225). Vacio = jerarquia USD>USDC"
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  sondeo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: pip install ccxt pandas
+
+      - name: Ejecutar sondeo
+        env:
+          INJ_BASE_ASSET: "INJ"
+          INJ_DATA_SYMBOL: ${{ inputs.data_symbol }}
+          INJ_TF: ${{ inputs.tf || '1h' }}
+          INJ_BT_DAYS: ${{ inputs.days || '180' }}
+          INJ_EMA_FAST: "4"
+          INJ_EMA_SLOW: "21"
+          INJ_SEP_LOCK: ${{ inputs.sep_lock || '0.0015' }}
+          INJ_SL_LONG: "0.020"
+          INJ_TP_LONG: "0.040"
+          INJ_SL_SHORT: "0.030"
+          INJ_TP_SHORT: "0.040"
+          INJ_COOLDOWN_MIN: "60"
+          OKX_INJ_MAX_NOTIONAL: "6.00"
+          SONDEO_DELAYS: ${{ inputs.delays || '0,1,2' }}
+          SONDEO_MAX_HOLD: "48"
+          SONDEO_FEE_SIDE: "0.0005"
+          SONDEO_SLIP_SIDE: "0.0002"
+          SONDEO_OOS_FRAC: "0.30"
+        run: python3 inj-sondeo-delay.py
+
+      - name: Subir resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sondeo-inj-delay
+          path: sondeo_out/
+          if-no-files-found: ignore
