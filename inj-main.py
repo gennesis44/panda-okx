@@ -26,6 +26,8 @@
 #        max (antes: max(1, ...) y solo frenaba el guard de execute_order).
 #     5. Sin calculate_amount duplicado en run_cycle; una excepcion de AXIOMA 3
 #        queda dentro del try y ya no tumba el ciclo.
+#     6. DIAGNOSTICO COOLDOWN: log 'fills leidos=N' y consulta limitada a
+#        FILLS_LOOKBACK_DAYS=60 (2 meses) via 'begin'.
 #     NO CAMBIADO a proposito: ventana (-1,-2), SL/TP, EMAs, candado, veto
 #     (solo settle USD), nombre del bot, ni candle_already_traded.
 
@@ -64,6 +66,7 @@ MAX_NOTIONAL_USD = _f(os.getenv('OKX_INJ_MAX_NOTIONAL', '6.00')) or 6.00   # dec
 INJ_DEBUG = os.getenv('INJ_DEBUG', '0') == '1'   # 1 = muestra colateral
 SEP_LOCK = _f(os.getenv('INJ_SEP_LOCK', '0.0015'))   # candado v2 (0.15%)
 SIGNAL_WINDOW = (-1, -2)   # 2 velas cerradas (SL porcentual: forming no aporta)
+FILLS_LOOKBACK_DAYS = 60   # rango de consulta de fills-history (2 meses; OKX permite max 3)
 WARMUP = 40
 TF_MS = {'5m': 300000, '15m': 900000, '30m': 1800000, '1h': 3600000,
          '2h': 7200000, '4h': 14400000, '6h': 21600000}
@@ -276,8 +279,10 @@ def cooldown_active(symbol):
         hist = exchange.privateGetTradeFillsHistory({
             'instType': inst_type,
             'instId': market_id,
+            'begin': str(int(time.time() * 1000) - FILLS_LOOKBACK_DAYS * 86400000),
             'limit': '20',
         })
+        log.info("Cooldown: fills leidos=%d (instType=%s)" % (len(hist.get('data') or []), inst_type))
         for fill in (hist.get('data') or []):
             if str(fill.get('reduceOnly', '0')) == 'true' or fill.get('subType') in ('3', '4', '5', '6'):
                 ts_ms = int(_f(fill.get('ts')))
