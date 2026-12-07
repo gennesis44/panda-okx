@@ -136,31 +136,52 @@ def resolve_data_symbol():
 
 
 # ==================== DATOS ====================
+OKX_BAR = {'5m': '5m', '15m': '15m', '30m': '30m', '1h': '1H',
+           '2h': '2H', '4h': '4H', '6h': '6H'}
+
+
 def fetch_history(symbol, timeframe, days):
+    """Pagina HACIA ATRAS desde hoy con history-candles (after=ts => mas antiguas).
+    Funciona aunque el contrato sea mas nuevo que la ventana pedida."""
     tf_ms = TF_MS[timeframe]
     now_ms = int(time.time() * 1000)
     since = now_ms - days * 86400000
+    m = exchange.market(symbol)
+    inst = m['id']
+    info = m.get('info') or {}
+    lt = _f(info.get('listTime'))
+    if lt > 0:
+        log.info("Contrato %s | listado: %s | expiry: %s", inst,
+                 datetime.fromtimestamp(lt / 1000, tz=timezone.utc).strftime('%Y-%m-%d'),
+                 info.get('expTime') or 'perpetuo')
+    method = (getattr(exchange, 'publicGetMarketHistoryCandles', None)
+              or getattr(exchange, 'public_get_market_history_candles'))
     rows = {}
-    for _ in range(600):                       # tope de seguridad
-        if since >= now_ms:
+    after = None
+    for it in range(600):                      # tope de seguridad
+        req = {'instId': inst, 'bar': OKX_BAR[timeframe], 'limit': '100'}
+        if after is not None:
+            req['after'] = str(after)
+        resp = method(req)
+        data = (resp or {}).get('data') or []
+        if it == 0:
+            log.info("Primer lote: %d velas (code=%s)", len(data), (resp or {}).get('code'))
+        if not data:
             break
-        batch = exchange.fetch_ohlcv(symbol, timeframe, since=since, limit=100)
-        if not batch:
+        for r in data:
+            if len(r) > 8 and str(r[8]) != '1':    # vela aun en formacion
+                continue
+            ts = int(r[0])
+            rows[ts] = [ts, float(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[5])]
+        oldest = min(int(r[0]) for r in data)
+        if oldest <= since or (after is not None and oldest >= after):
             break
-        for c in batch:
-            rows[int(c[0])] = c
-        last = int(batch[-1][0])
-        nxt = last + tf_ms
-        if nxt <= since:                       # sin progreso
-            break
-        since = nxt
+        after = oldest
     df = pd.DataFrame(sorted(rows.values(), key=lambda r: r[0]),
                       columns=['timestamp', 'open', 'high', 'low', 'close', 'volume'])
     if df.empty:
         return df
-    # descartar vela en formacion
-    if int(df['timestamp'].iloc[-1]) + tf_ms > now_ms:
-        df = df.iloc[:-1]
+    df = df[df['timestamp'] >= since]
     return df.reset_index(drop=True)
 
 
