@@ -61,7 +61,7 @@ LEVERAGE   = int(os.getenv('BTC_LEVERAGE', '1'))
 COOLDOWN_MIN = int(os.getenv('BTC_COOLDOWN_MIN', '60'))
 TEST_MODE    = os.getenv('TEST_MODE') == '1'
 SINGLE_CYCLE = os.getenv('SINGLE_CYCLE') == '1'
-MAX_NOTIONAL_USD = _f(os.getenv('OKX_BTC_MAX_NOTIONAL', '60.00')) or 60.00  # decreto Capitán
+MAX_NOTIONAL_USD = _f(os.getenv('OKX_BTC_MAX_NOTIONAL', '20.00')) or 20.00  # decreto Capitán
 BTC_DEBUG   = os.getenv('BTC_DEBUG', '0') == '1'   # 1 = muestra colateral
 SEP_LOCK    = _f(os.getenv('BTC_SEP_LOCK', '0.0017'))   # candado v2 (0.17% alineado FARO)
 SIGNAL_WINDOW = (-1, -2)   # 2 velas cerradas
