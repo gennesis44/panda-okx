@@ -61,7 +61,7 @@ LEVERAGE   = int(os.getenv('BTC_LEVERAGE', '1'))
 COOLDOWN_MIN = int(os.getenv('BTC_COOLDOWN_MIN', '60'))
 TEST_MODE    = os.getenv('TEST_MODE') == '1'
 SINGLE_CYCLE = os.getenv('SINGLE_CYCLE') == '1'
-MAX_NOTIONAL_USD = _f(os.getenv('OKX_BTC_MAX_NOTIONAL', '20.00')) or 20.00  # decreto Capitán
+MAX_NOTIONAL_USD = _f(os.getenv('OKX_BTC_MAX_NOTIONAL', '60.00')) or 60.00  # decreto Capitán
 BTC_DEBUG   = os.getenv('BTC_DEBUG', '0') == '1'   # 1 = muestra colateral
 SEP_LOCK    = _f(os.getenv('BTC_SEP_LOCK', '0.0017'))   # candado v2 (0.17% alineado FARO)
 SIGNAL_WINDOW = (-1, -2)   # 2 velas cerradas
@@ -119,7 +119,10 @@ def resolve_symbol():
     except Exception as e:
         log.warning("Posiciones no leidas al resolver simbolo: " + str(e))
 
-    # 2) Busqueda: filtrar activos, vetar USDT, ordenar por jerarquia
+    # 2) Busqueda: filtrar activos, vetar USDT, ordenar por jerarquia + expiry
+    # Patrón anchor heredado del FANAL: dentro de cada rank, preferir el
+    # instrumento con expiry MAS LEJANO (XPERP longevo). Esto evita que el
+    # bot se enganche a un XPERP que expira pronto.
     candidatos = []
     for m in exchange.markets.values():
         if m.get('base') != BASE_ASSET:
@@ -130,20 +133,42 @@ def resolve_symbol():
         if rank == 99:
             continue
         # Preferir perp (swap) sobre futuro fechado dentro del mismo rank
-        # (mas liquidez, sin vencimiento que expire)
+        # (mas liquidez, sin vencimiento que expire). Para futuros fechados,
+        # ordenar por expiry descendente (mas lejano primero).
         is_swap = 0 if m.get('swap') else 1
-        candidatos.append((rank, is_swap, m['symbol']))
+        expiry = int(m.get('expiry') or 0)
+        # negativo para que sort ascendente = expiry descendente
+        candidatos.append((rank, is_swap, -expiry, m['symbol'], m))
 
     if not candidatos:
         raise RuntimeError("No hay %s/USD ni %s/USDC activo. USDT vetado por Ley Carbono." %
                            (BASE_ASSET, BASE_ASSET))
 
-    # Ordenar: rank 0 (USD) primero, luego 1 (USDC); dentro, swap antes que future
-    candidatos.sort(key=lambda x: (x[0], x[1]))
-    sym = candidatos[0][2]
-    rank = candidatos[0][0]
+    # Ordenar: rank 0 (USD) primero, luego 1 (USDC);
+    # dentro: swap antes que future; dentro de futures: expiry mas lejano primero
+    candidatos.sort(key=lambda x: (x[0], x[1], x[2]))
+    chosen = candidatos[0]
+    sym = chosen[3]
+    rank = chosen[0]
+    chosen_m = chosen[4]
     settle_tag = "USD (XPERP preferido)" if rank == 0 else "USDC (AXIOMA 4 — sin perp USD viable)"
     log.info("Instrumento resuelto [%s]: %s" % (settle_tag, sym))
+
+    # AVISO de expiracion cercana (herencia FANAL): si el XPERP expira en
+    # menos de 6 meses, avisar al Capitan para migrar a un XPERP mas longevo.
+    expiry_ts = int(chosen_m.get('expiry') or 0)
+    if expiry_ts > 0:
+        try:
+            exp_date = datetime.fromtimestamp(expiry_ts / 1000, tz=timezone.utc)
+            days_left = (exp_date - datetime.now(tz=timezone.utc)).days
+            log.info("  Expira: %s (%d dias restantes)" %
+                     (exp_date.strftime('%Y-%m-%d'), days_left))
+            if days_left < 180:
+                log.warning("  ATENCION: XPERP expira en %d dias (< 6 meses) — "
+                            "planear migracion a XPERP mas longevo.", days_left)
+        except Exception:
+            pass
+
     if rank == 1:
         log.warning("ATENCION: operando en USDC (AXIOMA 4). No existe perp-USD viable para %s.", BASE_ASSET)
     return sym
