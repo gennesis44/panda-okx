@@ -1,0 +1,5 @@
+2026-12-09 02:18:54,631 - INFO - Modo ciclo unico | DOGE EMA3/21 1H v3.4 + CANDADO v2 FAIL-CLOSED (XPERP USD) | AMOUNT dinámico | MAX $12
+2026-12-09 02:18:54,891 - INFO - Autenticacion OK | host=https://my.okx.com | Colateral: OK (DOGE_DEBUG=1 para verlo)
+2026-12-09 02:18:56,814 - INFO - Instrumento (posicion abierta): DOGE/USD:USD-310404
+2026-12-09 02:18:56,980 - INFO - Contrato: 1 = 10.0 DOGE | settle=USD | nocional ~$0.48 | DOGE/USD:USD-310404 | FUTURES
+2026-12-09 02:18:58,049 - INFO - Posicion abierta (long). Esperando SL/TP.
