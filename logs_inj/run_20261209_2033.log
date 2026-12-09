@@ -1,0 +1,7 @@
+2026-12-09 20:33:06,021 - INFO - Modo ciclo unico | INJ EMA4/21 1h v3.9 + CANDADO v2 0.15% FAIL-CLOSED (XPERP USD) | AMOUNT dinamico | MAX $6.00
+2026-12-09 20:33:06,229 - INFO - Autenticacion OK | host=https://my.okx.com | Colateral: OK (INJ_DEBUG=1 para verlo)
+2026-12-09 20:33:07,802 - INFO - Instrumento resuelto: INJ/USD:USD-310711
+2026-12-09 20:33:07,803 - INFO -   Expira: 2031-07-11 (1674 dias restantes)
+2026-12-09 20:33:09,211 - INFO - Cooldown: fills leidos=9 (instType=FUTURES)
+2026-12-09 20:33:09,439 - INFO - Precio: 5.087 | 1H EMA4/21: 5.16554/5.13133 | EMA4 > EMA21 (estado)
+2026-12-09 20:33:09,440 - INFO - Sin cruce EMA 4/21 legal en la ventana. Vigilando.
