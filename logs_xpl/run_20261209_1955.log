@@ -1,0 +1,20 @@
+2026-12-09 19:55:48,557 - INFO - Zarpando ciclo de XPL — EL ATUNERO [v5.1-atunero-ctx] | REAL | host https://my.okx.com
+2026-12-09 19:55:50,435 - INFO - Mercados cargados: 4784
+2026-12-09 19:55:50,436 - INFO - DERIVADO XPL: XPL/USD:USD-310711 | id=XPL-USD_UM_XPERP-310711 | tipo=future | settle=USD | active=True | contractSize=10.0 | expiry=2031-07-11T08:00:00.000Z
+2026-12-09 19:55:50,436 - INFO - DERIVADO XPL: XPL/USDT:USDT | id=XPL-USDT-SWAP | tipo=swap | settle=USDT | active=True | contractSize=10.0 | expiry=None
+2026-12-09 19:55:50,615 - INFO - Instrumento: XPL/USD:USD-310711 | id=XPL-USD_UM_XPERP-310711 | 1 contrato = 10.0 XPL | settle=USD | nocional ~$0.24/ct | FUTURES
+2026-12-09 19:55:50,615 - INFO - Carga de pesca: 14.0 contratos = 140 XPL por entrada.
+2026-12-09 19:55:50,855 - INFO - Lastre USD: sin cifra legible en la bodega.
+2026-12-09 19:55:51,445 - INFO - Cubierta limpia: cero posición, cero algos huérfanos.
+2026-12-09 19:55:52,478 - INFO - Margen (14.0 ct): ~$3.33 | colateral: ~$39.12 -> CABE
+2026-12-09 19:55:53,081 - INFO - 1H EMA3/21: 0.02402/0.02431 | EMA3 < EMA21 (estado) | cierre 0.02375
+2026-12-09 19:55:53,081 - INFO - MACRO 4d: marco no ofrecido por OKX/ccxt — omitido (informativo).
+2026-12-09 19:55:53,397 - INFO - APOYO 30m (cerrada) EMA3/21: EMA3 < EMA21 | separacion 2.177% (informativo)
+2026-12-09 19:55:53,397 - INFO - Cruce BAJISTA EMA3/21 (vela -2) | Separación EMA = 0.314% -> válida (min 0.17%).
+2026-12-09 19:55:53,783 - INFO - Señal SHORT confirmada (cruce EMA3/21 1H + separación válida). Ejecutando...
+2026-12-09 19:55:53,783 - INFO - Nocional: 14.0 contrato x 10.0 XPL (~$3.33)
+2026-12-09 19:55:53,783 - INFO - Riesgo | ref 0.02380 | SL 2.58% (0.02441) | TP 3.87% (0.02288) | clOrdId XPL1796835600000
+2026-12-09 19:55:54,408 - INFO - Orden enviada id=4172284046970400769 con SL/TP adjuntos.
+2026-12-09 19:55:54,948 - INFO - Algo vivo id=4172284047003955203 SL=0.02441 TP=0.02288
+2026-12-09 19:55:54,948 - INFO - Nave blindada: SL/TP confirmados en OKX
+2026-12-09 19:55:54,948 - INFO - Ciclo completado.
