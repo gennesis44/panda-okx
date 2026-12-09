@@ -1,0 +1,6 @@
+2026-12-09 22:00:39,728 - INFO - NAVIO ARB EL DESTRUCTOR EMA3/21 4h v1.0-destructor-flota + BLINDAJE xpl-v4.2 (XPERP USD) | MUNICION REAL | MAX $5
+2026-12-09 22:00:41,766 - INFO - Instrumento: ARB-USD_UM_XPERP-310815 (XPERP — vencimiento mas lejano | settle USD | ct=10.0)
+2026-12-09 22:00:41,948 - INFO - Autenticacion OK | host=https://my.okx.com | Colateral: OK (ARB_DEBUG=1 para verlo)
+2026-12-09 22:00:42,772 - INFO - Precio: 0.10007 | EMA3/21: 0.10093/0.10441 | EMA3 < EMA21 (estado)
+2026-12-09 22:00:42,772 - INFO - Sin cruce EMA3/21 legal en la ventana. Vigilando.
+2026-12-09 22:00:42,784 - INFO - Ciclo unico finalizado. Saliendo (lo retomara el cron).
