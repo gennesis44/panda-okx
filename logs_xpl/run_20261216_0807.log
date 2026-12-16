@@ -1,0 +1,18 @@
+2026-12-16 08:07:59,474 - INFO - Zarpando ciclo de XPL — EL ATUNERO [v5.1-atunero-ctx] | REAL | host https://my.okx.com
+2026-12-16 08:08:00,955 - INFO - Mercados cargados: 4931
+2026-12-16 08:08:00,955 - INFO - DERIVADO XPL: XPL/USD:USD-310711 | id=XPL-USD_UM_XPERP-310711 | tipo=future | settle=USD | active=True | contractSize=10.0 | expiry=2031-07-11T08:00:00.000Z
+2026-12-16 08:08:00,955 - INFO - DERIVADO XPL: XPL/USDT:USDT | id=XPL-USDT-SWAP | tipo=swap | settle=USDT | active=True | contractSize=10.0 | expiry=None
+2026-12-16 08:08:01,062 - INFO - Instrumento: XPL/USD:USD-310711 | id=XPL-USD_UM_XPERP-310711 | 1 contrato = 10.0 XPL | settle=USD | nocional ~$0.24/ct | FUTURES
+2026-12-16 08:08:01,062 - INFO - Carga de pesca: 14.0 contratos = 140 XPL por entrada.
+2026-12-16 08:08:01,289 - INFO - Lastre USD: sin cifra legible en la bodega.
+2026-12-16 08:08:01,722 - INFO - Cubierta limpia: cero posición, cero algos huérfanos.
+2026-12-16 08:08:02,508 - INFO - Margen (14.0 ct): ~$3.30 | colateral: ~$14.53 -> CABE
+2026-12-16 08:08:03,064 - INFO - 1H EMA3/21: 0.02367/0.02398 | EMA3 < EMA21 (estado) | cierre 0.02357
+2026-12-16 08:08:03,064 - INFO - MACRO 4d: marco no ofrecido por OKX/ccxt — omitido (informativo).
+2026-12-16 08:08:03,396 - INFO - APOYO 30m (cerrada) EMA3/21: EMA3 < EMA21 | separacion 0.829% (informativo)
+2026-12-16 08:08:03,396 - INFO - Cruce BAJISTA EMA3/21 (vela -4) | Separación EMA = 0.240% -> válida (min 0.17%).
+2026-12-16 08:08:03,629 - INFO - Señal SHORT confirmada (cruce EMA3/21 1H + separación válida). Ejecutando...
+2026-12-16 08:08:03,629 - INFO - Nocional: 14.0 contrato x 10.0 XPL (~$3.30)
+2026-12-16 08:08:03,629 - INFO - Riesgo | ref 0.02357 | SL 2.07% (0.02406) | TP 3.11% (0.02284) | clOrdId XPL1797393600000
+2026-12-16 08:08:04,138 - ERROR - [ERROR] Orden rechazada, no se abrió posición: okx {"code":"1","data":[{"clOrdId":"XPL1797393600000","ordId":"","sCode":"51008","sMsg":"Order failed. Your available margin (in USD) is too low. ","subCode":"1009","tag":"","ts":"1797408484022"}],"inTime":"1797408483940900","msg":"All operations failed","outTime":"1797408484091093"}
+2026-12-16 08:08:04,138 - INFO - Ciclo completado.
