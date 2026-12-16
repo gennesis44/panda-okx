@@ -1,0 +1,6 @@
+2026-12-16 02:32:45,595 - INFO - >>> DESTRUCTOR v4.1 (Corregido SL/TP cercano a 0 | AMOUNT dinámico | MAX $12)
+2026-12-16 02:32:45,942 - INFO - Autenticacion OK | host=https://my.okx.com | Colateral real (USD): ~14.42
+2026-12-16 02:32:47,904 - INFO - Instrumento: HBAR/USD:USD-310815 (XPERP — vencimiento mas lejano)
+2026-12-16 02:32:48,086 - INFO - Contrato: 1 = 100.0 HBAR | settle=USD | nocional ~$4.54 | HBAR/USD:USD-310815 | FUTURES
+2026-12-16 02:32:49,490 - INFO - Precio: 0.04545 | 30m EMAs 0.04534/0.04531/0.04528/0.04536/0.04540 (ult cerrada) | stack mixto | ventana v4: h=0.04554 l=0.04508 (+ formacion h=0.04545 l=0.04537) | ATR14 0.00034
+2026-12-16 02:32:49,490 - INFO - Sin formacion de stack completo en las 2 cerradas. Vigilando.
