@@ -1,0 +1,10 @@
+2026-12-17 15:58:12,820 - INFO - >>> DESTRUCTOR v4.1 (Corregido SL/TP cercano a 0 | AMOUNT dinámico | MAX $12)
+2026-12-17 15:58:13,038 - INFO - Autenticacion OK | host=https://my.okx.com | Colateral real (USD): ~14.47
+2026-12-17 15:58:14,642 - INFO - Instrumento: HBAR/USD:USD-310815 (XPERP — vencimiento mas lejano)
+2026-12-17 15:58:14,777 - INFO - Contrato: 1 = 100.0 HBAR | settle=USD | nocional ~$4.67 | HBAR/USD:USD-310815 | FUTURES
+2026-12-17 15:58:16,167 - INFO - Precio: 0.04665 | 30m EMAs 0.04662/0.04656/0.04626/0.04581/0.04564 (ult cerrada) | stack ALCISTA completo | ventana v4: h=0.04749 l=0.04607 (+ formacion h=0.04701 l=0.04664) | ATR14 0.00038
+2026-12-17 15:58:16,167 - INFO - Stack ALCISTA COMPLETO formado en la vela cerrada 1797517800000 (3>4>10>21>27). Senal LONG.
+2026-12-17 15:58:16,615 - INFO - Margen (2 ct): ~$9.33 | colateral: ~$14.47 -> CABE
+2026-12-17 15:58:16,955 - INFO - Senal LONG (stack completo 30m, 2 cerradas + forming). Abriendo 2 contrato(s)...
+2026-12-17 15:58:16,955 - INFO - Nocional: 2 contrato x 100.0 HBAR (~$9.33) | candado: perro estructural puro (1.33%)
+2026-12-17 15:58:17,210 - ERROR - Entrada rechazada: okx {"code":"1","data":[{"clOrdId":"HBAR1797517800000","ordId":"","sCode":"51008","sMsg":"Order failed. Your available margin (in USD) is too low. ","subCode":"1009","tag":"","ts":"1797523097089"}],"inTime":"1797523097020140","msg":"All operations failed","outTime":"1797523097158918"}
