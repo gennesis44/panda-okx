@@ -1,0 +1,8 @@
+2026-12-21 17:33:43,312 - INFO - NAVIO ARB EL DESTRUCTOR EMA3/21 4h v1.0-destructor-flota + BLINDAJE xpl-v4.2 (XPERP USD) | MUNICION REAL | MAX $5
+2026-12-21 17:33:44,847 - INFO - Instrumento: ARB-USD_UM_XPERP-310815 (XPERP — vencimiento mas lejano | settle USD | ct=10.0)
+2026-12-21 17:33:44,960 - INFO - Autenticacion OK | host=https://my.okx.com | Colateral: OK (ARB_DEBUG=1 para verlo)
+2026-12-21 17:33:45,687 - INFO - Precio: 0.10354 | EMA3/21: 0.10550/0.10811 | EMA3 < EMA21 (estado)
+2026-12-21 17:33:46,124 - WARNING - set_position_mode tolerado: okx {"code":"59000","data":[],"msg":"Setting failed. Cancel any open orders, close positions, and stop trading bots firs
+2026-12-21 17:33:46,378 - INFO - Apalancamiento: 1x (cross)
+2026-12-21 17:33:46,612 - INFO - Disparo SHORT | 4 ct | nocional ~$4.14 | SL 0.10957 (dist 5.82%) | TP 0.09148 | clOrdId ARB1797840000000
+2026-12-21 17:33:46,867 - ERROR - [ERROR] envio de orden fallo: okx {"code":"1","data":[{"clOrdId":"ARB1797840000000","ordId":"","sCode":"51008","sMsg":"Order failed. Your available margin (in USD) is too low. ","subCode":"1009","tag":"","ts":"1797874426747"}],"in — DETENIDO
