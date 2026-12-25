@@ -1,0 +1,8 @@
+2026-12-25 16:50:28,305 - INFO - Modo ciclo unico | NAVIO ICP EMA3/21 1h v1.1-fixed + BLINDAJE xpl-v4.2 (XPERP USD) | REAL
+2026-12-25 16:50:29,963 - INFO - Instrumento: ICP-USD_UM_XPERP-310711 (XPERP — vencimiento mas lejano | settle USD | ct=1.0)
+2026-12-25 16:50:30,135 - INFO - Autenticacion OK | host=https://{hostname} | Colateral real (USD): ~0.34
+2026-12-25 16:50:31,053 - INFO - Precio: 1.440 | EMA3/21: 1.452/1.460 | EMA3 < EMA21 (estado)
+2026-12-25 16:50:31,496 - INFO - Position mode -> one-way para ICP-USD_UM_XPERP-310711.
+2026-12-25 16:50:31,837 - INFO - Apalancamiento: 1x (cross)
+2026-12-25 16:50:31,837 - WARNING - cooldown no verificable ('okx' object has no attribute 'privateGetTradeFillPnl') — continuo [capa blanda]
+2026-12-25 16:50:32,009 - ERROR - [ERROR] margen ~$8.64 (1x) vs colateral ~$0.34 -> NO CABE. DETENIDO
