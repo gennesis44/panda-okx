@@ -1,0 +1,7 @@
+2027-01-01 22:34:58,161 - INFO - Modo ciclo unico | DOGE EMA3/21 1H v3.4 + CANDADO v2 FAIL-CLOSED (XPERP USD) | AMOUNT dinámico | MAX $12
+2027-01-01 22:34:58,410 - INFO - Autenticacion OK | host=https://my.okx.com | Colateral: OK (DOGE_DEBUG=1 para verlo)
+2027-01-01 22:35:00,465 - INFO - Instrumento: DOGE/USD:USD-310404 (XPERP — vencimiento mas lejano)
+2027-01-01 22:35:00,629 - INFO - Contrato: 1 = 10.0 DOGE | settle=USD | nocional ~$0.44 | DOGE/USD:USD-310404 | FUTURES
+2027-01-01 22:35:01,227 - INFO - Position mode -> one-way para DOGE/USD:USD-310404.
+2027-01-01 22:35:02,715 - INFO - Precio: 0.04416 | 1H EMA3/21: 0.04593/0.04625 | EMA3 < EMA21 (estado)
+2027-01-01 22:35:02,716 - INFO - Sin cruce EMA3/21 legal en la ventana. Vigilando.
